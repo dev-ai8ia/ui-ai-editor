@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UI/AI Editor — правка живой страницы</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234F46E5'/%3E%3Crect x='10.5' y='10.5' width='27' height='27' rx='4' fill='none' stroke='%23fff' stroke-width='2.5' stroke-dasharray='6 4'/%3E%3Cpath fill='%23fff' d='M17 15.5h14v4.5h-1.2q-.4-2.3-2.8-2.3H25.7v10q0 1.3 2 1.5v.8H20.3v-.8q2-.2 2-1.5v-10H21q-2.4 0-2.8 2.3H17z'/%3E%3Crect x='27.5' y='27.5' width='27' height='27' rx='4' fill='%23FDE047'/%3E%3Cpath fill='%23000' d='M34 34h14v4.5h-1.2q-.4-2.3-2.8-2.3H42.7v10q0 1.3 2 1.5v.8H37.3v-.8q2-.2 2-1.5v-10H38q-2.4 0-2.8 2.3H34z'/%3E%3C/svg%3E">
+<script>try{var t=localStorage.getItem('live_ui_theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script>try{if(localStorage.getItem('live_ui_lang')==='en')document.documentElement.lang='en'}catch(e){}</script>
+<link rel="stylesheet" href="/__shell/live.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <g id="uiSnowArm">
+      <path d="M8 8V1.4"/>
+      <path d="M8 3.6 6.5 2.2M8 3.6 9.5 2.2"/>
+      <path d="M8 5.4 6.9 4.4M8 5.4 9.1 4.4" stroke-width=".9"/>
+    </g>
+    <g id="uiSnowflake" fill="none" stroke="#fff" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round">
+      <use href="#uiSnowArm"/>
+      <use href="#uiSnowArm" transform="rotate(60 8 8)"/>
+      <use href="#uiSnowArm" transform="rotate(120 8 8)"/>
+      <use href="#uiSnowArm" transform="rotate(180 8 8)"/>
+      <use href="#uiSnowArm" transform="rotate(240 8 8)"/>
+      <use href="#uiSnowArm" transform="rotate(300 8 8)"/>
+    </g>
+  </defs>
+</svg>
+<div id="app">
+  <header class="topbar">
+    <div class="brand" title="UI/AI Editor">
+      <span class="logo"><svg viewBox="0 0 64 64" width="26" height="26" aria-hidden="true"><rect width="64" height="64" rx="14" fill="currentColor"/><rect x="10.5" y="10.5" width="27" height="27" rx="4" fill="none" stroke="#fff" stroke-width="2.5" stroke-dasharray="6 4"/><path fill="#fff" d="M17 15.5h14v4.5h-1.2q-.4-2.3-2.8-2.3H25.7v10q0 1.3 2 1.5v.8H20.3v-.8q2-.2 2-1.5v-10H21q-2.4 0-2.8 2.3H17z"/><rect x="27.5" y="27.5" width="27" height="27" rx="4" fill="#FDE047"/><path fill="#000" d="M34 34h14v4.5h-1.2q-.4-2.3-2.8-2.3H42.7v10q0 1.3 2 1.5v.8H37.3v-.8q2-.2 2-1.5v-10H38q-2.4 0-2.8 2.3H34z"/></svg></span>
+      <span class="brand-name">UI/AI <em>Editor</em></span>
+    </div>
+
+    <button type="button" class="tbtn open" id="btnOpen" title="Открыть HTML- или MD-файл с компьютера">
+      <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M1.6 4.3a1 1 0 0 1 1-1h3.2l1.4 1.5h6.2a1 1 0 0 1 1 1v6.9a1 1 0 0 1-1 1H2.6a1 1 0 0 1-1-1V4.3z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>
+      Открыть…
+    </button>
+
+    <div class="seg html-only" id="deviceSeg" role="tablist" aria-label="Устройство" hidden>
+      <button type="button" data-device="desktop" class="on" title="Страница шириной от 1280 px (как окно браузера)">
+        <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><rect x="1.8" y="2.4" width="12.4" height="8.2" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M5.5 13.6h5M8 10.6v3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+        Компьютер
+      </button>
+      <button type="button" data-device="mobile" title="Страница шириной 390 px (как на телефоне)">
+        <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><rect x="4.6" y="1.8" width="6.8" height="12.4" rx="1.4" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M7.2 11.9h1.6" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+        Телефон
+      </button>
+    </div>
+
+    <div class="seg" id="modeSeg" role="tablist" aria-label="Режим" hidden>
+      <button type="button" data-mode="view" class="on" title="Страница работает как в обычном браузере">
+        <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M1.6 8S4 3.6 8 3.6 14.4 8 14.4 8 12 12.4 8 12.4 1.6 8 1.6 8z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><circle cx="8" cy="8" r="1.9" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>
+        Просмотр
+      </button>
+      <button type="button" data-mode="edit" title="Двигать и править элементы прямо на странице">
+        <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M10.4 2.5l3.1 3.1-7.6 7.6-3.8.7.7-3.8 7.6-7.6z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M9 3.9l3.1 3.1" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>
+        Редактирование
+        <span class="sflake" aria-hidden="true"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#uiSnowflake"/></svg></span>
+        <span class="sflake sm" style="animation-delay:-2.4s, -2.4s" aria-hidden="true"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#uiSnowflake"/></svg></span>
+        <span class="sflake sm" style="animation-delay:-4.8s, -4.8s" aria-hidden="true"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#uiSnowflake"/></svg></span>
+      </button>
+    </div>
+
+    <span class="fname" id="fname">Страница не открыта</span>
+
+    <span class="spacer"></span>
+
+    <div class="tb-group">
+      <button type="button" class="ibtn html-only" id="btnUndo" title="Отменить (Ctrl+Z)" disabled>
+        <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M5.5 3.5 2.5 6.5l3 3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 6.5h6.2a3.8 3.8 0 0 1 0 7.6H6.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      </button>
+      <button type="button" class="ibtn html-only" id="btnRedo" title="Вернуть (Ctrl+Y или Ctrl+Shift+Z)" disabled>
+        <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M10.5 3.5l3 3-3 3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M13 6.5H6.8a3.8 3.8 0 0 0 0 7.6h2.7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      </button>
+      <button type="button" class="ibtn html-only" id="btnResetAll" title="Сбросить все правки — вернуть страницу как в оригинале" disabled>
+        <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M3 8a5 5 0 1 0 1.5-3.55" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M3 2.7v2.9h2.9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <button type="button" class="ibtn" id="btnVersions" title="Версии файла — история открытий, черновика и сохранений" aria-label="Версии файла" disabled>
+        <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><circle cx="8" cy="8" r="5.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M8 4.9V8l2.1 1.3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+    <button type="button" class="tbtn magic html-only" id="btnPolish" title="Автовыравнивание — выровнять сразу: выбранные элементы или всю страницу. Shift+клик — Автовыравнивание агентом (планируется в следующих релизах)">
+      <svg class="polish-ico" viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M6.6 1.2l1.5 3.9 3.9 1.5-3.9 1.5-1.5 3.9-1.5-3.9L1.2 6.6l3.9-1.5 1.5-3.9z" fill="currentColor"/><path d="M12.4 9.2l.75 1.95 1.95.75-1.95.75-.75 1.95-.75-1.95-1.95-.75 1.95-.75.75-1.95z" fill="currentColor" opacity=".85"/></svg>
+      <span class="polish-full">Автовыравнивание</span><span class="polish-short">Выровнять</span>
+    </button>
+    <button type="button" class="tbtn comment html-only" id="btnComment" title="Добавить замечание к выбранным элементам — потом все замечания можно отправить агенту одной кнопкой" disabled>
+      <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M2.5 3.2h11a1 1 0 0 1 1 1v6.2a1 1 0 0 1-1 1H7.2L4.2 13.9v-2.5h-1.7a1 1 0 0 1-1-1V4.2a1 1 0 0 1 1-1z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M4.8 6h6.4M4.8 8.3h4.2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+      <span class="comment-label">Комментарий</span>
+    </button>
+
+    <div class="status" id="status" title="Правки автоматически сохраняются в черновик; оригинал файла меняется только кнопкой «Сохранить → В оригинал»">
+      <span class="sdot" id="sdot"></span>
+      <span id="statusText">Страница не открыта</span>
+    </div>
+
+    <div class="tb-group narrow-only html-only">
+      <button type="button" class="tbtn accent" id="btnAddMobile" title="Добавить элемент">＋ Элемент</button>
+      <button type="button" class="tbtn" id="btnPropsMobile" title="Свойства">Свойства</button>
+    </div>
+
+    <div class="savewrap" id="saveWrap">
+      <button type="button" class="tbtn saveorig" id="btnSave" title="Сохранить: в оригинал (с резервной копией .bak) или скачать HTML / JSON" aria-haspopup="menu" aria-expanded="false" disabled>
+        <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M8 2.2v7.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M4.8 6.5 8 9.7l3.2-3.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M2.6 11.2v1.6a1 1 0 0 0 1 1h8.8a1 1 0 0 0 1-1v-1.6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        <span class="save-label">Сохранить</span>
+        <svg class="caret" viewBox="0 0 10 10" width="9" height="9" aria-hidden="true"><path d="M2 3.6 5 6.6l3-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <div class="savemenu" id="saveMenu" role="menu" aria-label="Сохранить" hidden>
+        <button type="button" class="saveitem si-orig" id="btnSaveOrig" role="menuitem" disabled>
+          <span class="si-ico"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M8 2.2v7.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M4.8 6.5 8 9.7l3.2-3.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M2.6 11.2v1.6a1 1 0 0 0 1 1h8.8a1 1 0 0 0 1-1v-1.6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span>
+          <span class="si-t"><b>В оригинал</b><small id="saveOrigDesc">Записать правки из черновика в исходный файл; рядом останется резервная копия .bak</small></span>
+        </button>
+        <button type="button" class="saveitem" id="btnExport" role="menuitem" disabled>
+          <span class="si-ico"><svg class="si-ico-html" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M5.6 4.3 2.6 8l3 3.7M10.4 4.3l3 3.7-3 3.7M9 3.2 7 12.8" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="si-ico-md">.md</span></span>
+          <span class="si-t"><b id="saveExportTitle">Скачать HTML</b><small id="saveExportDesc">Файл .edited.html с внесёнными правками</small></span>
+        </button>
+        <button type="button" class="saveitem html-only" id="btnExportJson" role="menuitem" disabled>
+          <span class="si-ico si-braces">{ }</span>
+          <span class="si-t"><b>Скачать JSON</b><small>Путь, страница и её HTML — файл .live.json</small></span>
+        </button>
+        <button type="button" class="saveitem html-only" id="btnResetMenu" role="menuitem" disabled>
+          <span class="si-ico"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 8a5 5 0 1 0 1.5-3.55" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M3 2.7v2.9h2.9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <span class="si-t"><b>Сбросить все правки</b><small>Удалить черновик и вернуть страницу из оригинала</small></span>
+        </button>
+      </div>
+    </div>
+
+    <button type="button" class="tbtn langbtn" id="btnLang" title="Язык интерфейса: русский / English" aria-label="Язык интерфейса: русский / English"><span id="langCode">EN</span></button>
+
+    <div class="palwrap" id="palWrap">
+      <button type="button" class="tbtn palbtn" id="btnPalette" title="Цвет интерфейса — выбрать основной цвет оформления" aria-haspopup="menu" aria-expanded="false" aria-label="Цвет интерфейса">
+        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+          <path d="M8.349 3.012A5 5 0 0 1 12.636 6.127" fill="none" stroke="#16A34A" stroke-width="2.8"/>
+          <path d="M12.851 6.790A5 5 0 0 1 11.214 11.830" fill="none" stroke="#4F46E5" stroke-width="2.8"/>
+          <path d="M10.650 12.240A5 5 0 0 1 5.350 12.240" fill="none" stroke="#7C3AED" stroke-width="2.8"/>
+          <path d="M4.786 11.830A5 5 0 0 1 3.149 6.790" fill="none" stroke="#DC2626" stroke-width="2.8"/>
+          <path d="M3.364 6.127A5 5 0 0 1 7.651 3.012" fill="none" stroke="#EA580C" stroke-width="2.8"/>
+        </svg>
+      </button>
+      <div class="palpop" id="palPop" role="menu" aria-label="Цвет интерфейса" hidden>
+        <div class="palpop-t">Цвет интерфейса</div>
+        <div class="palswatches" id="palSwatches">
+          <button type="button" class="pswatch" data-theme="green" title="Зелёный" aria-label="Зелёный" role="menuitemradio" aria-checked="false"></button>
+          <button type="button" class="pswatch" data-theme="blue" title="Синий" aria-label="Синий" role="menuitemradio" aria-checked="true"></button>
+          <button type="button" class="pswatch" data-theme="purple" title="Фиолетовый" aria-label="Фиолетовый" role="menuitemradio" aria-checked="false"></button>
+          <button type="button" class="pswatch" data-theme="red" title="Красный" aria-label="Красный" role="menuitemradio" aria-checked="false"></button>
+          <button type="button" class="pswatch" data-theme="orange" title="Оранжевый" aria-label="Оранжевый" role="menuitemradio" aria-checked="false"></button>
+        </div>
+        <div class="palpop-name" id="palCurrent">Синий</div>
+      </div>
+    </div>
+  </header>
+
+  <div class="ws">
+    <aside class="panel left" id="leftPanel">
+      <div class="p-head">
+        <span class="p-head-t">Добавить <span class="info" data-info="add" role="button" tabindex="0" aria-label="Пояснение">i</span></span>
+        <button type="button" class="xbtn narrow-only" data-close="left" title="Закрыть">✕</button>
+      </div>
+      <div class="palette" id="palette"></div>
+      <div class="p-head layers-head">
+        <span class="p-head-t">Слои <i id="layerCount"></i> <span class="info" data-info="layers" role="button" tabindex="0" aria-label="Пояснение">i</span></span>
+        <button type="button" class="minibtn" id="btnSelectAll" title="Выделить все видимые блоки верхнего уровня (Ctrl+A). Рамка ПКМ выделяет и вложенные элементы" disabled>выделить все</button>
+      </div>
+      <div class="layers" id="layers"><div class="layers-empty">Открой страницу — здесь появится дерево её элементов.</div></div>
+    </aside>
+
+    <main class="stage" id="stage">
+      <div class="empty" id="empty" data-i18n-html="empty">
+        <div class="empty-ico">🌐</div>
+        <h2>Живая страница вместо реплики</h2>
+        <p>Нажми «Открыть…» и выбери <b>.html</b>-файл — он откроется в окне как в браузере, со всеми скриптами и стилями.</p>
+        <p>Во вкладке <b>«Редактирование»</b> можно выбирать элементы, двигать их, менять размер, текст, цвета и шрифт — правки идут прямо в страницу, поэтому она всегда выглядит ровно так, как в браузере.</p>
+        <p>Если выбрать <b>.md</b> — откроется редактор Markdown: исходник слева, живой предпросмотр справа.</p>
+      </div>
+      <div class="restorebar" id="restoreBar" role="status" hidden>
+        <span class="rb-ico" aria-hidden="true"><svg viewBox="0 0 16 16" width="16" height="16"><path d="M3 8a5 5 0 1 0 1.5-3.55" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M3 2.7v2.9h2.9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        <span class="rb-t" id="restoreText"></span>
+        <span class="rb-actions">
+          <button type="button" class="tbtn" id="restoreKeep" title="Оставить черновик открытым и продолжить работу">Продолжить с черновиком</button>
+          <button type="button" class="tbtn accent" id="restoreOrig" title="Удалить черновик и открыть оригинал с диска; копия черновика останется в журнале версий">Открыть оригинал</button>
+        </span>
+      </div>
+      <div class="stage-scroll" id="stageScroll">
+        <div class="frame-wrap" id="frameWrap" hidden>
+          <iframe id="frame" title="Открытая страница" src="about:blank"></iframe>
+          <div class="overlay" id="overlay" hidden>
+            <div class="ov-extra" id="ovExtra"></div>
+            <div class="hover-box" id="hoverBox" hidden></div>
+            <div class="multi-box" id="multiBox" hidden>
+              <div class="sel-tag" id="multiTag"></div>
+            </div>
+            <div class="sel-box" id="selBox" hidden>
+              <div class="sel-tag" id="selTag"></div>
+              <div class="h h-nw" data-h="nw"></div>
+              <div class="h h-n" data-h="n"></div>
+              <div class="h h-ne" data-h="ne"></div>
+              <div class="h h-e" data-h="e"></div>
+              <div class="h h-se" data-h="se"></div>
+              <div class="h h-s" data-h="s"></div>
+              <div class="h h-sw" data-h="sw"></div>
+              <div class="h h-w" data-h="w"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="selbar" id="selbar"></div>
+      <div class="zoombar" id="zoombar" role="group" aria-label="Масштаб" hidden>
+        <button type="button" class="zb-btn" id="zoomOut" title="Уменьшить масштаб" aria-label="Уменьшить масштаб">−</button>
+        <input class="zb-val" id="zoomVal" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" value="100" aria-label="Масштаб, %" title="Масштаб, % — впиши число от 10 до 400 и нажми Enter">
+        <span class="zb-pct" aria-hidden="true">%</span>
+        <button type="button" class="zb-btn" id="zoomIn" title="Увеличить масштаб" aria-label="Увеличить масштаб">+</button>
+        <span class="zb-sep" aria-hidden="true"></span>
+        <button type="button" class="zb-btn zb-fit" id="zoomFit" title="Вписать страницу целиком в окно">По размеру</button>
+        <span class="info" data-info="zoom" role="button" tabindex="0" aria-label="Пояснение">i</span>
+      </div>
+    </main>
+
+    <aside class="panel right" id="panel">
+      <div class="p-head">
+        <span class="p-head-t">Свойства <span class="info" data-info="props" role="button" tabindex="0" aria-label="Пояснение">i</span></span>
+        <button type="button" class="xbtn narrow-only" data-close="right" title="Закрыть">✕</button>
+      </div>
+      <div class="actbar" id="actbar" role="group" aria-label="Действия с выбранным">
+        <div class="act-cell">
+          <button type="button" class="abtn" data-act="dup" disabled title="Создать копию выбранного (Ctrl+D)">Дублировать</button>
+          <span class="info act-info" data-info="actDup" role="button" tabindex="0" aria-label="Пояснение">i</span>
+        </div>
+        <div class="act-cell">
+          <button type="button" class="abtn" data-act="front" disabled title="Поднять выбранное на передний план">На передний план</button>
+          <span class="info act-info" data-info="actFront" role="button" tabindex="0" aria-label="Пояснение">i</span>
+        </div>
+        <div class="act-cell">
+          <button type="button" class="abtn" data-act="back" disabled title="Опустить выбранное на задний план">На задний план</button>
+          <span class="info act-info" data-info="actBack" role="button" tabindex="0" aria-label="Пояснение">i</span>
+        </div>
+        <div class="act-cell">
+          <button type="button" class="abtn danger" data-act="del" disabled title="Удалить выбранное (Delete)">Удалить</button>
+          <span class="info act-info" data-info="actDel" role="button" tabindex="0" aria-label="Пояснение">i</span>
+        </div>
+      </div>
+      <div class="cmts" id="cmts"></div>
+      <div class="props" id="props"></div>
+    </aside>
+
+    <div class="mdstage" id="mdStage" hidden>
+      <section class="srcpane">
+        <div class="pane-head">
+          <span class="ptag">Исходник</span>
+          <div class="mdtools" aria-label="Форматирование">
+            <button type="button" class="mdtool" data-md="b" title="Жирный (**текст**)"><span class="tt">B</span></button>
+            <button type="button" class="mdtool" data-md="i" title="Курсив (*текст*)"><span class="tt" style="font-style:italic;font-family:Georgia,serif">I</span></button>
+            <button type="button" class="mdtool" data-md="h" title="Заголовок (## )"><span class="tt">H2</span></button>
+            <button type="button" class="mdtool" data-md="ul" title="Список (- )"><span class="tt">•≡</span></button>
+            <button type="button" class="mdtool" data-md="link" title="Ссылка ([текст](адрес))"><span class="tt">↗</span></button>
+            <button type="button" class="mdtool" data-md="code" title="Код (`текст`)"><span class="tt">&lt;/&gt;</span></button>
+            <button type="button" class="mdtool" data-md="table" title="Таблица"><span class="tt">▦</span></button>
+          </div>
+        </div>
+        <div class="srcbody">
+          <textarea id="mdSrc" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Исходник Markdown"></textarea>
+        </div>
+      </section>
+      <div class="mdsplit" id="mdSplit" role="separator" aria-orientation="vertical" aria-label="Изменить ширину колонок" title="Потяните влево-вправо, чтобы изменить ширину колонок (двойной клик — вернуть 42 / 58)"></div>
+      <section class="prevpane">
+        <div class="pane-head">
+          <span class="ptag">Предпросмотр</span>
+          <span class="mdhint" id="prevHint">обновляется по мере ввода</span>
+        </div>
+        <div class="prev-body" id="mdPrev"><div class="doc"><div class="mdout" id="mdOut"></div></div></div>
+      </section>
+    </div>
+  </div>
+
+  <div class="modal" id="fmodal" hidden>
+    <div class="fm" role="dialog" aria-modal="true" aria-label="Открыть HTML- или MD-файл">
+      <div class="fm-head">
+        <span>Открыть HTML-страницу или Markdown</span>
+        <button type="button" class="xbtn" id="fmClose" title="Закрыть (Esc)">✕</button>
+      </div>
+      <div class="fm-path">
+        <input type="text" id="fmPath" spellcheck="false" placeholder="Путь к папке или файлу…" autocomplete="off">
+        <button type="button" class="tbtn" id="fmGo">Перейти</button>
+      </div>
+      <div class="fm-places" id="fmPlaces"></div>
+      <div class="fm-body no-prev" id="fmBody">
+        <aside class="fm-recent" id="fmRecent" aria-label="Последние файлы">
+          <div class="fm-recent-head">
+            <span class="fm-recent-title">Последние</span>
+            <button type="button" class="xbtn fm-recent-toggle" id="fmRecentToggle" title="Свернуть последние файлы" aria-label="Свернуть последние файлы" aria-expanded="true"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path d="M10.4 3.2 5.6 8l4.8 4.8" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          </div>
+          <div class="fm-recent-list" id="fmRecentList"><div class="fm-recent-empty">Загрузка…</div></div>
+        </aside>
+        <section class="fm-files" id="fmFiles" aria-label="Файлы">
+          <div class="fm-files-head">
+            <span class="fm-files-title">Файлы</span>
+            <span class="fm-files-path" id="fmFilesPath" hidden><span class="fm-files-ico" aria-hidden="true">📁</span><span class="fm-files-path-t" id="fmFilesPathText"></span></span>
+          </div>
+          <div class="fm-list" id="fmList"><div class="fm-empty">Загрузка…</div></div>
+        </section>
+        <div class="fm-prev" id="fmPrev">
+          <div class="fpv-head" id="fpvHead">
+            <button type="button" class="xbtn fm-prev-toggle" id="fmPrevToggle" title="Показать предпросмотр" aria-label="Показать предпросмотр" aria-expanded="false"><svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true"><path d="M10.4 3.2 5.6 8l4.8 4.8" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <div class="fpv-info" id="fpvInfo"></div>
+            <span class="fm-prev-title">Предпросмотр</span>
+          </div>
+          <div class="fpv-stage" id="fpvStage"><div class="fpv-empty">Выбери HTML- или MD-файл слева — здесь появится его миниатюра.</div></div>
+        </div>
+      </div>
+      <div class="fm-foot">
+        <span class="fm-hint" id="fmHint">Выбери файл в списке</span>
+        <button type="button" class="tbtn accent" id="fmOpen" disabled>Открыть</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="cmodal" id="cmodal" hidden>
+    <div class="cmodal-card" role="dialog" aria-modal="true" aria-label="Новое замечание">
+      <div class="cmodal-title">
+        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M2.5 3.2h11a1 1 0 0 1 1 1v6.2a1 1 0 0 1-1 1H7.2L4.2 13.9v-2.5h-1.7a1 1 0 0 1-1-1V4.2a1 1 0 0 1 1-1z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M4.8 6h6.4M4.8 8.3h4.2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+        Комментарий к выбранному
+      </div>
+      <div class="cmodal-target" id="cmodalTarget"></div>
+      <textarea class="inp ta" id="cmodalText" rows="3" placeholder="Что поправить? Например: «сделай заголовок короче» или «выровняй кнопку по центру карточки»"></textarea>
+      <div class="cmodal-actions">
+        <button type="button" class="tbtn" id="cmodalCancel">Отмена</button>
+        <button type="button" class="tbtn accent" id="cmodalSave">Добавить замечание</button>
+      </div>
+      <div class="cmodal-hint">Ctrl+Enter — добавить, Esc — отмена. Замечание попадёт в список «Замечания» справа; когда накопишь несколько — отправь агенту одной кнопкой.</div>
+    </div>
+  </div>
+
+  <div class="cmodal umodal" id="umodal" hidden>
+    <div class="cmodal-card" role="alertdialog" aria-modal="true" aria-labelledby="umodalTitle">
+      <div class="cmodal-title" id="umodalTitle">
+        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M8 2.2 14.4 13H1.6L8 2.2z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M8 6.4v3.4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="8" cy="11.4" r=".8" fill="currentColor"/></svg>
+        Есть несохранённые в оригинал правки
+      </div>
+      <div class="umodal-text" id="umodalText"></div>
+      <div class="cmodal-target" id="umodalFile"></div>
+      <div class="cmodal-actions umodal-actions">
+        <button type="button" class="tbtn" id="umodalCancel">Отмена</button>
+        <button type="button" class="tbtn udiscard" id="umodalDiscard">Открыть без сохранения</button>
+        <button type="button" class="tbtn accent" id="umodalSave">Сохранить в оригинал и открыть</button>
+      </div>
+      <div class="cmodal-hint">«Сохранить в оригинал и открыть» запишет правки в текущий файл (рядом один раз создастся резервная копия .bak) и затем откроет выбранный файл. «Открыть без сохранения» откроет оригинал с диска — несохранённые правки пропадут. Esc — отмена.</div>
+    </div>
+  </div>
+
+  <div class="cmodal vmodal" id="vmodal" hidden>
+    <div class="cmodal-card" role="dialog" aria-modal="true" aria-labelledby="vmodalTitle">
+      <div class="cmodal-title" id="vmodalTitle">
+        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="5.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M8 4.9V8l2.1 1.3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Версии файла
+        <button type="button" class="xbtn vmodal-x" id="vmodalClose" title="Закрыть (Esc)" aria-label="Закрыть">✕</button>
+      </div>
+      <div class="cmodal-target" id="vmodalFile"></div>
+      <div class="vlist" id="vlist"></div>
+      <div class="cmodal-hint">Снимки сохраняются при открытии файла, при сохранении в оригинал, при автосохранении черновика (не чаще раза в минуту) и перед удалением черновика; хранятся 10 последних версий. «Вернуть» загружает версию в черновик (для Markdown — в поле исходника), оригинал изменится только кнопкой «Сохранить → В оригинал».</div>
+    </div>
+  </div>
+
+  <div class="infopop" id="infopop" role="tooltip" hidden></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</div>
+<script src="/__shell/app.js"></script>
+</body>
+</html>

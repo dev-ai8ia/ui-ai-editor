@@ -1,0 +1,43 @@
+{
+  "name": "ui-ai-editor",
+  "version": "1.0.0",
+  "description": "Local live HTML and Markdown editor with an AI agent protocol (Agent Skill + MCP server)",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "bin": {
+    "ui-ai-editor": "bin/ui-ai-editor.mjs"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "mcp": "node mcp.mjs",
+    "watch": "node watch-request.mjs"
+  },
+  "files": [
+    "SKILL.md",
+    "README.md",
+    "docs",
+    "README.ru.md",
+    "LICENSE",
+    "references",
+    "bin",
+    "public",
+    "examples",
+    "server.mjs",
+    "mcp.mjs",
+    "watch-request.mjs"
+  ],
+  "keywords": [
+    "agent-skill",
+    "mcp",
+    "html",
+    "markdown",
+    "live-editor",
+    "design",
+    "ui",
+    "ai-agent"
+  ],
+  "engines": {
+    "node": ">=18"
+  }
+}
